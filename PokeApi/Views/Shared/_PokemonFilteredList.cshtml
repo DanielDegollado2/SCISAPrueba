@@ -1,0 +1,10 @@
+﻿@using PokeApi.Models.Species
+
+@model PokeApi.Models.Species.SpeciesPokemonListModel
+
+<!-- Lista donde se muestran los pokemon despúes de filtrarlos por especie -->
+
+@foreach (VarietyModel variety in Model.Varieties)
+{
+    <partial name="_PokeCard" model="variety.Pokemon" />
+}

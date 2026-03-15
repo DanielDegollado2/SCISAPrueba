@@ -1,0 +1,122 @@
+﻿@model PokemonListModel
+
+@{
+    ViewData["Title"] = "Home Page";
+    int currentPage = (int)ViewData["CurrentPage"];
+    int windowStart = (int)(Math.Floor((double)(currentPage - 1) / 5) * 5) + 1;
+    int totalPages = (int)Math.Ceiling((double)Model.Count / 20);
+}
+<!-- Mensajes que se mostrarán cuando se mande un correo -->
+<partial name="_SuccessfullCallAlert" />
+<partial name="_FailedCallAlert" />
+
+<partial name="_SearchBar"/>
+
+<div class="d-flex align-content-center mb-3">
+    <partial name="_ExcelExport" />
+    <partial name="_SendGeneralEmail" />
+</div>
+
+<!-- Mostrar la lista de pokémon en cards -->
+<div class="row justify-content-center" id="pokemonList">
+    @foreach (PokemonModel pokemon in Model.Results)
+    {
+        <partial name="_PokeCard" model="pokemon" />
+    }
+</div>
+
+<!-- Paginación -->
+<div class="d-flex justify-content-center gap-2 mt-3">
+    @{
+        int previousPage = currentPage - 1;
+        if (previousPage >= 1)
+        {
+            int offset = (previousPage - 1) * 20;
+            <a href="/Home/Index?page=@previousPage&offset=@offset"
+               class="btn border border-white bg-white">
+               Previous
+             </a>
+        }
+    }
+
+    @for (int i = windowStart; i < windowStart + 5 && i <= totalPages; i++)
+    {
+        int offset = (i - 1) * 20;
+        <a href="/Home/Index?page=@i&offset=@offset"
+           class="btn rounded-circle border border-white @(i == currentPage ? "bg-danger text-white" : "bg-white text-dark")">
+            @i
+        </a>
+    }
+
+    @{
+        int nextPage = currentPage + 1;
+        if (nextPage <= totalPages)
+        {
+            int offset = (nextPage - 1) * 20;
+            <a href="/Home/Index?page=@nextPage&offset=@offset"
+               class="btn border border-white bg-white">
+                Next
+            </a>
+        }
+    }
+</div>
+
+<div id="modalLayout"></div>
+
+<script>
+    // Llamad al controlador para obtener los detalles de un pokemon y mostrarlos en un modal
+    async function searchPokemon(name) {
+        const response = await fetch(`/Home/GetPokemonByName?pokemonName=${name}`);
+        const html = await response.text();
+        document.getElementById("modalLayout").innerHTML = html;
+        const modal = new bootstrap.Modal(document.getElementById('exampleModalCenter'));
+        modal.show();
+    }
+
+    // Llamada al controlador para enviar un correo individual
+    async function sendIndividualEmail(pokemonName){
+        const toEmail = document.getElementById('individualEmailInput').value;
+        const subject = document.getElementById('individualSubjectInput').value;
+
+        if (!toEmail.trim()) {
+            document.getElementById('individualEmailAlert').textContent = "Debes introducir un correo";
+            document.getElementById('individualEmailAlert').classList.remove('d-none');
+            return;
+        }
+
+        if (!subject.trim()) {
+            document.getElementById('individualEmailAlert').textContent = "Debes introducir el asunto";
+            document.getElementById('individualEmailAlert').classList.remove('d-none');
+            return;
+        }
+
+        const res = await fetch(`/Home/SendIndividualEmail?toEmail=${toEmail}&subject=${subject}&pokemonName=${pokemonName}`);
+        const data = await res.text();
+        if (res.ok) {
+            showToast(data); 
+        } else {
+            showErrorToast(data); 
+        }
+    }
+
+    // Mostrar mensaje de solicitud correcta
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.querySelector('.toast-msg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    // Mostrar mensaje de solicitud fallids
+    function showErrorToast(msg){
+        const toast = document.getElementById('errorToast');
+        toast.querySelector('.toast-msg').textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast').classList.remove('show');
+    }
+</script>
+

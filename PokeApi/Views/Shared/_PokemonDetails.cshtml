@@ -1,0 +1,44 @@
+﻿@using PokeApi.Models.Types
+@using PokeApi.Models.Abilities
+@model PokeApi.Models.PokemonDetailsModel
+
+<!-- Despliega datos mas detallados de un pokémon -->
+<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-center" id="exampleModalLongTitle">@Model.Name</h5>
+            </div>
+            <div class="modal-body">
+                <img src="@Model.Sprites.FrontDefault" height="200" width="200" class="ms-auto me-auto"/>
+                
+                <p><b>Height:</b> @Model.Height dm</p>
+                <p><b>Weight:</b> @Model.Weight hg</p>
+                <p><b>Abilities:</b></p>
+                <ul>
+                    @foreach (AbilitySlotModel abilitySlot in Model.Abilities)
+                    {
+                        <li>@abilitySlot.Ability.Name</li>
+                    }
+                </ul>
+                <p><b>Types:</b></p>
+                <ul>
+                    @foreach (TypeSlotModel typeSlot in Model.Types)
+                    {
+                        <li>@typeSlot.Type.Name</li>
+                    }
+                </ul>
+                <!-- Ingresar datos necesarios para mandar un correo con un archivo excel adjunto el cual contiene los datos de el pokemon -->
+                <b>Enviar por correo:</b>
+                <input type="email" class="form-control mb-2" id="individualEmailInput" placeholder="Ingresa el destinatario" />
+                <input type="text" class="form-control" id="individualSubjectInput" placeholder="Ingresa el asunto" />
+                <div class="alert alert-danger d-none" id="individualEmailAlert" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <!-- Botones para cerrar modal y llamar funcion para mandar un correo individual -->
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" onclick="sendIndividualEmail('@Model.Name')">Enviar por Correo</button>
+            </div>
+        </div>
+    </div>
+</div>

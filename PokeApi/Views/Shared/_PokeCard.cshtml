@@ -1,0 +1,26 @@
+﻿@model PokeApi.Models.PokemonModel
+
+<div class="card col-sm-12 col-md-3" onclick="searchPokemon('@Model.Name')">
+    <img class="card-img-top" src="..." alt="Card image cap" data-pokemon="@Model.Name">
+    <div class="card-body">
+        <p class="card-text">@Model.Name</p>
+    </div>
+</div>
+
+<script>
+    // En cuanto se carge el componente ejecuta funcion para obtener la imágen correspondiente al pokémon
+    document.addEventListener('DOMContentLoaded', () => {
+        loadImages();
+    });
+
+    // Busca los componentes que contengan data-pokemon y obtiene el valor (nombre del pokemón) para hacer una llamada a la API y obtener la imagen
+    function loadImages() {
+        document.querySelectorAll('img[data-pokemon]').forEach(async img => {
+            const name = img.dataset.pokemon;
+            const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${name}`);
+            const data = await res.json();
+            img.src = data.sprites.front_default;
+        });
+    }
+</script>
+

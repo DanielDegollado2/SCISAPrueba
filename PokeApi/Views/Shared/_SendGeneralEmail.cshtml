@@ -1,0 +1,58 @@
+﻿<button class="btn btn-secondary ms-2" onclick="openEmailModal()">Enviar por correo</button>
+
+<div class="modal fade" id="emailModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Enviar correo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="email" class="form-control mb-3" id="emailInput" placeholder="Ingresa tu correo" />
+                <input type="email" class="form-control" id="subjectInput" placeholder="Ingresa el asunto" />
+                <div class="alert alert-danger d-none" id="generalEmailAlert" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="sendEmail()">Enviar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Muestra modal donde se piden los datos necesarios para mandar un correo
+    function openEmailModal() {
+        const modal = new bootstrap.Modal(document.getElementById('emailModal'));
+        modal.show();
+    }
+
+    // Llamada a controlador para enviar un correo general
+    async function sendEmail(){
+        const toEmail = document.getElementById('emailInput').value;
+        const subject = document.getElementById('subjectInput').value;
+
+        // Verifica que el correo no este vacio
+        if (!toEmail.trim()) {
+            document.getElementById('generalEmailAlert').textContent = "Debes introducir un correo";
+            document.getElementById('generalEmailAlert').classList.remove('d-none');
+            return;
+        }
+
+        // Verifica que el sujeto no este vacio
+        if (!subject.trim()) {
+            document.getElementById('generalEmailAlert').textContent = "Debes introducir el asunto";
+            document.getElementById('generalEmailAlert').classList.remove('d-none');
+            return;
+        }
+
+        // Llamada al controlador, muestra diferentes notificaciones dependiendo del estado de la respuesta
+        const res = await fetch(`/Home/SendEmail?toEmail=${toEmail}&subject=${subject}&offset=@ViewData["CurrentOffset"]`);
+        const data = await res.text();
+        if (res.ok) {
+            showToast(data);
+        } else {
+            showErrorToast(data);
+        }
+    }
+</script>

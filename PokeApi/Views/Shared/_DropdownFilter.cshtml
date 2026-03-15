@@ -1,0 +1,45 @@
+﻿<div class="dropdown">
+    <button class="btn btn-danger dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        Filtrar
+    </button>
+    <div class="dropdown-menu" id="dropdownList" aria-labelledby="dropdownMenuButton" style="max-height: 300px; overflow-y: auto;">
+        <h6 class="dropdown-header">Especies</h6>
+    </div>
+</div>
+
+<script>
+        // Llamada al controlador para obtener las especies de los pokémon
+        document.addEventListener('DOMContentLoaded', async () => {
+            const response = await fetch('/Home/GetPokemonSpecies');
+
+            if (!response.ok) {
+                
+                return;
+            }
+
+            const data = await response.json();
+            const dropdown = document.getElementById('dropdownList');
+
+            // Inyecta resultados en un dropdown
+            data.results.forEach(species => {
+                dropdown.innerHTML += `<button class="dropdown-item" onclick="getPokemonBySpecies('${species.name}')">${species.name}</button>`;
+            });
+        });
+
+        // Llamada a controlador para filtrar los pokémon por especie
+        async function getPokemonBySpecies(species) {
+            const response = await fetch(`/Home/GetPokemonBySpecies?species=${species}`);
+
+            if (!response.ok) {
+
+                return;
+            }
+            const html = await response.text();
+            // Inyecta los resultados en componente donde se muestra la lista de pokémon en la pantalla principal
+            document.getElementById("pokemonList").innerHTML = html;
+            // Obtiene la imagen de cada pokémon
+            loadImages();
+        }
+</script>
+
+

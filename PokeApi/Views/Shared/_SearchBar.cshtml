@@ -1,0 +1,48 @@
+﻿<div class="d-flex input-group mb-3">
+    <button class="btn bg-danger input-group-text" id="searchButton">
+        <i class="bi text-white">Buscar</i>
+    </button>
+    <input type="text" class="form-control" id="pokemonName" placeholder="Introduce el nombre de un pokemon">
+    <partial name="_DropDownFilter" />
+</div>
+
+<div id="modalLayout"></div>
+
+<div class="alert alert-danger d-none" id="searchAlert" role="alert"></div>
+
+<script>
+    // Al hacer click en el boton de buscar, obtiene el nombre del pokémon y hace una llamada al controlador para obtener los detalles de este
+    document.getElementById('searchButton').addEventListener('click', async () => {
+        // Obtiene el nombre
+        const name = document.getElementById('pokemonName').value;
+
+        // Verifica que el nombre no este vacio, muestra alerta si lo esta
+        if (!name.trim()) {
+            document.getElementById('searchAlert').textContent = "Debes introducir el nombre de un Pokémon";
+            document.getElementById('searchAlert').classList.remove('d-none');
+            return;
+        }
+
+        document.getElementById('searchAlert').classList.add('d-none');
+
+        // Llamada al controlador dando el nombre como parametro para obtener detalles del pokémon
+        const response = await fetch(`/Home/GetPokemonByName?pokemonName=${name}`);
+
+        // Muestra alerta si no se pudo encontrar el pokémon
+        if (!response.ok) {
+            const error = await response.text();
+            document.getElementById('searchAlert').textContent = error;
+            document.getElementById('searchAlert').classList.remove('d-none');
+            return;
+        }
+
+        const html = await response.text();
+
+        // Muestra modal con la información del pokémon
+        document.getElementById("modalLayout").innerHTML = html;
+
+        const modal = new bootstrap.Modal(document.getElementById('exampleModalCenter'));
+        modal.show();
+    });
+</script>
+
